@@ -144,12 +144,16 @@
 						const name = p.product?.productName ?? "N/A";
 						const qty = p.quantity ?? 0;
 						const time = p.purchasedAt
-							? new Date(p.purchasedAt).toLocaleDateString("en-IN", {
-								day: "2-digit",
-								month: "short",
-								year: "numeric"
-							})
-							: "N/A";
+						    ? new Date(p.purchasedAt).toLocaleString("en-IN", {
+						        day: "2-digit",
+						        month: "short",
+						        year: "numeric",
+						        hour: "2-digit",
+						        minute: "2-digit",
+						        second: "2-digit",
+						        hour12: true
+						    })
+						    : "N/A";
 
 						rows += `
 <tr>

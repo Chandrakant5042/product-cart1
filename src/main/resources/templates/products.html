@@ -195,7 +195,13 @@
 
 				<button class="btn btn-logout" onclick="logout()">Logout</button>
 			</div>
+			<div id="chatbox">
+			    <div id="messages"></div>
 
+			    <input id="chatInput" placeholder="Ask something..." />
+
+			    <button onclick="sendMessage()">Send</button>
+			</div>
 		</div>
 
 		<table>
@@ -443,6 +449,27 @@ Next
 
 			window.location.href = "/login-page";
 
+		}
+		async function sendMessage(){
+
+		    const message = document.getElementById("chatInput").value;
+
+		    const response = await fetch("/api/v1/chat",{
+		        method:"POST",
+		        headers:{
+		            "Content-Type":"application/json"
+		        },
+		        body:JSON.stringify({message:message})
+		    });
+
+			const data = await response.text();
+
+			const msgBox = document.getElementById("messages");
+
+			msgBox.innerHTML += "<div><b>You:</b> "+message+"</div>";
+			msgBox.innerHTML += "<div><b>AI:</b> "+data+"</div>";
+
+			document.getElementById("chatInput").value="";
 		}
 
 	</script>

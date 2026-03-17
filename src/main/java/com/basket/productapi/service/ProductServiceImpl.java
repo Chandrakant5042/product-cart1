@@ -1,6 +1,9 @@
 package com.basket.productapi.service;
 
 import java.time.LocalDateTime;
+
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -23,11 +26,13 @@ public class ProductServiceImpl implements ProductService {
 	private final ItemRepository itemRepository;
 
 	@Override
+	 @Cacheable("products")
 	public Page<ProductResponse> getAllProducts(Pageable pageable) {
 		return productRepository.findAll(pageable).map(this::mapToResponse);
 	}
 
 	@Override
+	@Cacheable(value = "product", key = "#id")
 	public ProductResponse getProduct(Long id) {
 		Product product = productRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
@@ -35,6 +40,7 @@ public class ProductServiceImpl implements ProductService {
 	}
 
 	@Override
+	@CacheEvict(value = {"products","product"}, allEntries = true)
 	public ProductResponse createProduct(ProductRequest request, String username) {
 		Product product = new Product();
 		product.setProductName(request.productName());
@@ -51,6 +57,7 @@ public class ProductServiceImpl implements ProductService {
 	}
 
 	@Override
+	@CacheEvict(value = {"products","product"}, allEntries = true)
 	public ProductResponse updateProduct(Long id, ProductRequest request, String username) {
 		Product product = productRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
@@ -68,6 +75,7 @@ public class ProductServiceImpl implements ProductService {
 	}
 
 	@Override
+	@CacheEvict(value = {"products","product"}, allEntries = true)
 	public void deleteProduct(Long id) {
 		Product product = productRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
